@@ -1,0 +1,376 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{array}
+\usepackage{xcolor}
+
+\title{SimuTrader}
+
+\author{
+\IEEEauthorblockN{Yashwanth S K}
+\IEEEauthorblockA{
+Department of Computer Science and Engineering\\
+Project Report in IEEE Conference Format\\
+Under the Guidance of Prof. Berin
+}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+SimuTrader is a web-based financial simulation platform that allows users to create custom exchange-traded-fund-style portfolios using rule-based stock selection, historical backtesting, comparative analysis, and AI-assisted strategy generation. The platform combines a browser-based interface, a Python Flask backend, market-data integration, portfolio construction logic, and an AI-driven strategy search component. This paper presents the problem addressed by the project, the architecture of the system, the core computational logic, the major software modules, and the practical challenges encountered during implementation. The result is a complete working system that supports ETF creation, ETF comparison, ticker-level company inspection, and AI-assisted portfolio generation through an accessible graphical workflow rather than direct programming.
+\end{abstract}
+
+\begin{IEEEkeywords}
+algorithmic trading, ETF simulation, Flask, financial technology, portfolio analysis, genetic algorithm, web application
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{R}{etail} investors often interact with financial products such as exchange traded funds (ETFs) without having a practical way to explore how portfolio rules affect performance. Professional-grade tools for backtesting and portfolio analysis are frequently expensive, highly technical, or built for users already comfortable with financial programming workflows. SimuTrader addresses this problem by providing an interactive web platform where users can construct ``mini-ETFs'' using high-level rules rather than source code.
+
+The system enables a user to create investment strategies using conditions such as ticker inclusion, ticker exclusion, financial filtering, and ranking-based company selection. Once a strategy is created, the application simulates portfolio behavior using historical market data and visualizes results through graphs and comparison pages. Beyond manual strategy design, the project also introduces an AI-assisted component that generates candidate ETF strategies through a bounded evolutionary search process.
+
+The main objective of the project is not to execute real trades, but to provide a safe environment for analysis, experimentation, and explanation. In this sense, SimuTrader is both a software engineering project and a decision-support platform for financial exploration. The work reported here is centered on building a coherent full-stack system that integrates user interaction, financial data processing, strategy construction, and analytical visualization.
+
+\section{Problem Statement and Objectives}
+Traditional investing platforms generally expose prebuilt financial instruments, while algorithmic trading frameworks require technical expertise. This creates a gap for learners and exploratory users who want to understand how rule-based strategies influence portfolio composition and long-term performance.
+
+SimuTrader was designed with the following objectives:
+
+\begin{itemize}
+\item provide a browser-based interface for rule-driven ETF creation;
+\item simulate portfolio performance using historical market data;
+\item compare multiple custom ETFs on a common time axis;
+\item allow ticker-level inspection of companies and their price history;
+\item support AI-assisted ETF generation based on performance scoring;
+\item keep the overall workflow understandable for users without programming experience.
+\end{itemize}
+
+These objectives shaped both the frontend experience and the backend logic of the application.
+
+\section{System Overview}
+At a high level, SimuTrader follows a layered web-application architecture. The frontend presents dashboards and forms to the user. The backend accepts requests and coordinates the financial logic. The data layer supplies company fundamentals and price history. The portfolio engine transforms user rules into ETF holdings. The AI engine generates and evaluates candidate strategies. Finally, a persistence layer stores user and ETF information.
+
+The complete platform supports the following workflow:
+
+\begin{enumerate}
+\item A user logs into the application.
+\item The user creates an ETF and adds rule definitions.
+\item The backend converts those rules into a filtered and ranked portfolio.
+\item Historical market data is used to compute value-over-time behavior.
+\item The resulting ETF can be viewed, compared with another ETF, or used as input to AI-assisted exploration.
+\end{enumerate}
+
+This workflow connects user interaction directly to portfolio construction and analysis.
+
+\section{Engineering Work Performed}
+An important part of this project involved practical software engineering work beyond the conceptual design of the system. The platform had to operate as a stable full-stack application with reliable data processing, consistent request handling, and usable financial workflows.
+
+The major implementation-oriented contributions were:
+
+\begin{itemize}
+\item implementation and integration of the platform as a self-contained full-stack application;
+\item integration of real financial data sources for company information and market history;
+\item correction of backend errors caused by inconsistent input formats and provider responses;
+\item optimization of ETF generation and comparison flows to reduce CPU and memory cost;
+\item simplification of the AI strategy-search logic to keep the system responsive and practical;
+\item refinement of graphs and frontend behavior to ensure correct visual output during presentation.
+\end{itemize}
+
+This engineering work is highly relevant to the final value of the project because a financial platform is only effective when its workflows are both technically correct and practically usable.
+
+\section{Core Logic of the Platform}
+\subsection{Rule-Based ETF Construction}
+The central idea in SimuTrader is that a custom ETF can be defined as a collection of investment rules rather than a manually selected list of stocks. A rule may include or exclude a ticker, restrict companies by share price or earnings, or request top-performing companies under a financial metric such as revenue. Once the rule set is complete, the backend constructs the ETF by selecting qualifying companies and allocating shares according to the chosen weights or constraints.
+
+This approach makes the system more expressive than a fixed watchlist. Users are not only selecting companies, but also defining the logic that determines why those companies belong in the portfolio.
+
+In implementation terms, this means the ETF engine behaves like a transformation system. It starts with a broad universe of companies and progressively narrows that universe according to rule constraints. The remaining companies are then organized into a portfolio representation that can be visualized, compared, and reused across the rest of the application.
+
+\subsection{Historical Backtesting}
+After an ETF is constructed, the system calculates its value over time using historical share-price data. For each time point, the backend computes the total value of the ETF by aggregating the current value of its constituent holdings. This produces a time series that can be plotted as a growth graph and used for visual evaluation.
+
+Backtesting allows the user to answer practical questions such as:
+
+\begin{itemize}
+\item How would the strategy have performed historically?
+\item How does one ETF compare to another ETF over the same period?
+\item What does the growth trend reveal about volatility and composition?
+\end{itemize}
+
+\subsection{AI-Assisted ETF Generation}
+In addition to manual strategy creation, SimuTrader includes an AI-based module inspired by genetic algorithms. The core logic is based on generating candidate rule sets, evaluating their performance, and selecting the best candidate according to a fitness score. In the project, the fitness idea is tied to how well a generated ETF aligns with desired performance characteristics measured from historical data.
+
+The AI functionality adds a second mode of interaction. Instead of only asking the user to specify all rules explicitly, the system can propose strategies automatically and return a candidate ETF for inspection.
+
+\subsection{Comparison and Ticker Analysis Logic}
+Two additional pieces of core logic are central to user experience. The first is ETF comparison, where the system computes time-series performance for two strategies on a common basis and plots them together for direct visual analysis. The second is ticker-level analysis, where a user enters an individual stock symbol and the platform retrieves company metadata, sector context, and historical price behavior.
+
+These two features are important because they connect portfolio-level reasoning with stock-level reasoning. A user can first study a company individually and then evaluate how the company behaves inside a broader ETF strategy.
+
+\section{System Modules}
+The application is organized around five major modules. These are the main components that can be explained during both technical review and live demonstration.
+
+\subsection{Frontend User Interface}
+The frontend is implemented using HTML, JavaScript, and Materialize CSS. It provides the visible pages of the system, including login, signup, ETF creation, rule management, ticker inspection, ETF comparison, and the AI ETF page.
+
+This module is responsible for:
+
+\begin{itemize}
+\item collecting user inputs;
+\item presenting graphs, forms, and results;
+\item triggering backend routes through HTTP requests;
+\item maintaining a simple and accessible user workflow.
+\end{itemize}
+
+The frontend does not perform financial analysis itself. Instead, it focuses on usability and presentation while delegating computation to the backend.
+
+\subsection{Backend Controller}
+The backend controller is implemented in Python using Flask. It acts as the main coordinator of the application and exposes the API routes used by the frontend. Examples include routes for ETF creation, ticker lookup, ETF comparison, and AI ETF generation.
+
+Its responsibilities include:
+
+\begin{itemize}
+\item receiving and validating request data;
+\item invoking the ETF construction logic;
+\item coordinating calls to the data layer and AI module;
+\item formatting responses for the frontend.
+\end{itemize}
+
+The backend is effectively the orchestration layer that connects user actions to business logic.
+
+\subsection{Data Acquisition Module}
+The data acquisition layer is responsible for retrieving and serving financial information used throughout the application. This includes price histories, company fundamentals, and industry classifications.
+
+The module supplies the data required for:
+
+\begin{itemize}
+\item ticker information pages;
+\item financial filtering rules;
+\item revenue and earnings based selection;
+\item time-series backtesting of ETF values.
+\end{itemize}
+
+This layer is essential because the realism of the simulation depends directly on the quality and availability of underlying market data.
+
+From a project perspective, this module also represents one of the most critical engineering concerns. If price data, date handling, or company metadata are inconsistent, multiple visible features can fail at once, including graphs, comparisons, AI scoring, and ticker pages. For this reason, data acquisition is not only a support module, but also a reliability-critical module.
+
+\subsection{AI Engine}
+The AI engine manages the strategy-generation pipeline. It creates candidate ETFs, scores their historical performance, and returns the best candidate for display. Although the implementation is simplified for practicality, it still captures the conceptual stages of initialization, fitness evaluation, and candidate refinement inspired by evolutionary computation.
+
+This module is significant because it turns the system from a static rule editor into an exploratory strategy-discovery platform.
+
+In practical usage, the AI engine works best as a suggestion mechanism rather than a replacement for manual strategy design. The user remains in control of the investment concept, while the AI module offers an additional way to discover combinations of rules worth evaluating.
+
+\subsection{Persistence Layer}
+The persistence layer stores user records, ETF definitions, rule sets, and AI-related outputs. Conceptually, this is the module that preserves application state across sessions and prevents user work from being lost after a single run.
+
+In system terms, the persistence layer is what transforms SimuTrader from a temporary calculator into a reusable web application.
+
+\section{System Reliability and Stabilization}
+The final implementation of SimuTrader required focused stabilization work. In practice, a financial web application is only useful when the system can be started, used, and maintained consistently.
+
+\subsection{Deployment Readiness}
+The platform required aligned frontend and backend services, consistent route behavior, and a predictable persistence model. This ensured that the application could operate as a coherent standalone system rather than as a disconnected set of scripts and pages.
+
+\subsection{Data and Parsing Reliability}
+Another significant part of the work involved making the system more defensive. Financial APIs and datasets may return values in multiple formats, especially for dates, missing metadata fields, or monetary strings. Strengthening parsing and validation made the system more resilient during normal usage.
+
+\subsection{Performance-Oriented Adjustments}
+Because the project includes portfolio construction and AI-assisted evaluation, some features are inherently expensive. The work therefore emphasized keeping the system responsive enough for live demonstration. In practice, this required reducing unnecessary recomputation, improving lookup efficiency, and keeping the strategy search bounded.
+
+\subsection{Product-Focused Refinement}
+Finally, the project was refined as a coherent product. This included maintaining consistent branding, ensuring the major pages worked together cleanly, and improving the overall experience of navigating between ETF creation, analysis, comparison, and ticker inspection.
+
+\section{Implementation Details}
+\subsection{Application Pages}
+From a user perspective, the major pages of the system are:
+
+\begin{itemize}
+\item \textbf{Login and Signup}: user access and session entry;
+\item \textbf{Manage}: ETF creation and rule entry;
+\item \textbf{Home}: ETF result display and visualization;
+\item \textbf{Compare}: side-by-side performance comparison of two ETFs;
+\item \textbf{Tickers}: company information and price graph lookup;
+\item \textbf{AI ETF}: automatically generated ETF strategy exploration.
+\end{itemize}
+
+Together, these pages provide an end-to-end interaction flow from user authentication to financial analysis.
+
+\subsection{Computation Flow}
+The computation flow for a typical ETF request can be summarized as follows:
+
+\begin{enumerate}
+\item The frontend sends a rule set to the backend.
+\item The backend parses the ETF definition and invokes the ETF engine.
+\item The ETF engine filters the stock universe according to the rules.
+\item Historical price data is retrieved for the selected holdings.
+\item The portfolio value is computed over time and returned as a graphable series.
+\end{enumerate}
+
+This flow is reused in different forms across the Home, Compare, and AI ETF features.
+
+\subsection{Performance Considerations}
+The project also highlights an important implementation reality: financial simulation can become computationally expensive when the stock universe is large or when portfolio recomputation is repeated unnecessarily. In practice, ETF generation, backtesting, and AI-assisted candidate evaluation are the most resource-intensive parts of the system.
+
+This makes performance engineering a critical part of the platform, especially when the application is intended to run on a laptop for live demonstration.
+
+\section{Results and Observed Functionality}
+The completed system is able to demonstrate the major planned behaviors of the application:
+
+\begin{itemize}
+\item user registration and login;
+\item ETF creation and persistent storage of ETF rules;
+\item rule-based portfolio generation;
+\item historical graph generation for ETF growth;
+\item comparison of two user-defined ETFs;
+\item ticker-level company information and pricing history;
+\item AI-assisted generation of a candidate ETF strategy.
+\end{itemize}
+
+The project successfully shows how user-defined financial rules can move through a full pipeline: input, validation, portfolio construction, historical analysis, and visualization. That end-to-end behavior is the core accomplishment of the system.
+
+\section{Challenges and Limitations}
+Although the system works as a coherent prototype, several limitations remain.
+
+\subsection{External Data Dependence}
+The application depends on external financial data sources. When third-party data providers are slow or inconsistent, application responsiveness can be affected. This is especially visible in features that rely heavily on live or recently retrieved market data.
+
+\subsection{Computational Cost}
+Portfolio generation and AI-assisted evaluation are more expensive than ordinary CRUD operations. When large amounts or large search spaces are used, memory use and CPU load can become significant. This is a useful engineering lesson because it shows that algorithm design must be balanced against runtime constraints.
+
+\subsection{Historical Bias}
+The AI and backtesting logic operate on historical data. Strong historical performance does not imply future predictive accuracy. Therefore, the system should be viewed as a simulation and exploration tool rather than an actual investment advisor.
+
+\subsection{Model Simplifications}
+The current system does not attempt to fully simulate market liquidity, transaction slippage, or all practical trading costs. As a result, the results should be interpreted as approximate analytical outputs rather than fully realistic trading forecasts.
+
+\section{Future Enhancements}
+Several improvements can extend the project further:
+
+\begin{itemize}
+\item migrate persistence to a more robust database-backed local setup;
+\item expose clearer performance metrics such as volatility and drawdown;
+\item refine the AI scoring model for greater interpretability;
+\item improve loading feedback and frontend validation;
+\item support richer comparison reports and downloadable summaries;
+\item expand the screenshot-based presentation section with annotated figures.
+\end{itemize}
+
+These enhancements would increase both technical depth and presentation quality.
+
+\section{Website Figures}
+This final section is reserved for screenshots of the working website. You can replace the placeholders below with actual exported images before generating the final PDF.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\rule{0pt}{1.5in}\rule{0.9\columnwidth}{0pt}}
+\caption{Home page showing ETF results and portfolio growth visualization. Replace this placeholder with a screenshot of the running website.}
+\label{fig:home}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\rule{0pt}{1.5in}\rule{0.9\columnwidth}{0pt}}
+\caption{Compare page showing side-by-side performance of two custom ETF strategies.}
+\label{fig:compare}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\rule{0pt}{1.5in}\rule{0.9\columnwidth}{0pt}}
+\caption{Ticker analysis page displaying company information and historical price movement.}
+\label{fig:ticker}
+\end{figure}
+
+\section{Conclusion}
+SimuTrader demonstrates how rule-based investing, historical backtesting, and AI-assisted exploration can be combined into a single interactive financial simulation platform. The project integrates a browser-based frontend, a Flask backend, market-data access, ETF construction logic, and a bounded evolutionary search component for strategy generation.
+
+The platform is valuable as a full-stack software engineering system in fintech because it connects user interaction directly to financial modeling and visualization. At the same time, it exposes real implementation challenges such as performance, data dependency, and algorithmic cost. Overall, the project provides a strong platform for showing how personalized ETF simulation can be made accessible, interactive, and educational.
+
+\section*{Acknowledgment}
+This report intentionally focuses only on the final SimuTrader system and its behavior. It does not include discussion of any original forked repository, as requested.
+
+\begin{thebibliography}{20}
+
+\bibitem{simfin}
+SimFin, ``Financial Statements, Market Data, and Bulk Datasets,'' available online: \url{https://simfin.com}.
+
+\bibitem{finnhub}
+Finnhub, ``Stock API and Company Fundamentals,'' available online: \url{https://finnhub.io}.
+
+\bibitem{ieeetran}
+M. Shell, ``IEEEtran: \LaTeX\ class for IEEE journals and conferences,'' CTAN, available online: \url{https://ctan.org/pkg/ieeetran}.
+
+\bibitem{flask}
+Pallets, ``Flask Documentation,'' available online: \url{https://flask.palletsprojects.com/}.
+
+\bibitem{materialize}
+Materialize, ``Materialize CSS Documentation,'' available online: \url{https://materializecss.com/}.
+
+\bibitem{plotly}
+Plotly, ``JavaScript Graphing Library Documentation,'' available online: \url{https://plotly.com/javascript/}.
+
+\bibitem{markowitz}
+H. Markowitz, ``Portfolio Selection,'' \emph{The Journal of Finance}, vol. 7, no. 1, pp. 77--91, Mar. 1952.
+
+\bibitem{sharpe}
+W. F. Sharpe, ``Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk,'' \emph{The Journal of Finance}, vol. 19, no. 3, pp. 425--442, Sep. 1964.
+
+\bibitem{fama}
+E. F. Fama, ``Efficient Capital Markets: A Review of Theory and Empirical Work,'' \emph{The Journal of Finance}, vol. 25, no. 2, pp. 383--417, May 1970.
+
+\bibitem{goldberg}
+D. E. Goldberg, \emph{Genetic Algorithms in Search, Optimization, and Machine Learning}. Boston, MA, USA: Addison-Wesley, 1989.
+
+\bibitem{holland}
+J. H. Holland, \emph{Adaptation in Natural and Artificial Systems}. Cambridge, MA, USA: MIT Press, 1992.
+
+\bibitem{deb}
+K. Deb, \emph{Multi-Objective Optimization Using Evolutionary Algorithms}. Chichester, U.K.: Wiley, 2001.
+
+\bibitem{maringer}
+D. Maringer, \emph{Portfolio Management with Heuristic Optimization}. Berlin, Germany: Springer, 2005.
+
+\bibitem{fabozzi}
+F. J. Fabozzi, S. M. Focardi, and P. N. Kolm, \emph{Financial Modeling of the Equity Market: From CAPM to Cointegration}. Hoboken, NJ, USA: Wiley, 2006.
+
+\bibitem{hull}
+J. C. Hull, \emph{Options, Futures, and Other Derivatives}, 10th ed. Harlow, U.K.: Pearson, 2018.
+
+\bibitem{bodie}
+Z. Bodie, A. Kane, and A. J. Marcus, \emph{Investments}, 11th ed. New York, NY, USA: McGraw-Hill Education, 2018.
+
+\bibitem{lo}
+A. W. Lo, \emph{A Non-Random Walk Down Wall Street}. Princeton, NJ, USA: Princeton University Press, 1999.
+
+\bibitem{murphy}
+J. J. Murphy, \emph{Technical Analysis of the Financial Markets}. New York, NY, USA: New York Institute of Finance, 1999.
+
+\bibitem{python}
+Python Software Foundation, ``Python Documentation,'' available online: \url{https://docs.python.org/3/}.
+
+\bibitem{mysql}
+Oracle, ``MySQL 8.0 Reference Manual,'' available online: \url{https://dev.mysql.com/doc/}.
+
+\bibitem{aws}
+Amazon Web Services, ``Amazon Relational Database Service Documentation,'' available online: \url{https://docs.aws.amazon.com/rds/}.
+
+\bibitem{numpy}
+NumPy Developers, ``NumPy Documentation,'' available online: \url{https://numpy.org/doc/}.
+
+\bibitem{pandas}
+The pandas development team, ``pandas Documentation,'' available online: \url{https://pandas.pydata.org/docs/}.
+
+\bibitem{backtesting}
+S. Millan-Palacios and J. Sanchez-Soriano, ``Investment Portfolios Optimization with Genetic Algorithm: An Approach Applied to the Spanish Market (IBEX 35),'' \emph{Electronics}, vol. 14, no. 13, 2025.
+
+\end{thebibliography}
+
+\end{document}
